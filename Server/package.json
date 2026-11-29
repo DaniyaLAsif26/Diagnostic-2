@@ -18,6 +18,7 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "limiter": "^4.1.0",
     "mssql": "^12.8.1",
     "node-rate-limiter": "^1.0.1",
     "nodemailer": "^10.6.1",
