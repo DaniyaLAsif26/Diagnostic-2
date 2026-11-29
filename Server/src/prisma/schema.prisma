@@ -24,8 +24,8 @@ updatedAt DateTime @default(now()) @map("updated_at")
 
 model User{
     id Int @id @default(autoincrement())
-    name String @db.VarChar(50)
-    phone String @db.VarChar(10) @unique
+    name String? @db.VarChar(50)
+    phone String? @db.VarChar(10) @unique
     email String @db.VarChar(60) @unique
     password String
 
@@ -35,6 +35,20 @@ model User{
     customPackages CustomPackage[]
 
     @@map("users")
+}
+
+model EmailVerification {
+    email          String    @id @db.VarChar(60)
+    codeHash       String    @map("code_hash")
+    attempts       Int       @default(0)
+    expiresAt      DateTime  @map("expires_at")
+    lastSentAt     DateTime  @map("last_sent_at")
+    tokenHash      String?   @unique @map("token_hash")
+    tokenExpiresAt DateTime? @map("token_expires_at")
+
+    createdAt DateTime @default(now()) @map("created_at")
+
+    @@map("email_verifications")
 }
 
 enum CustomPackageStatus {
