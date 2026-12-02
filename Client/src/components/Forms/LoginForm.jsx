@@ -62,14 +62,11 @@ export default function LoginForm() {
 
   const isSignup = location.pathname === '/signup'
 
-  // Signup moves 'email' -> 'code' -> 'password' on this one /signup URL
   const [step, setStep] = useState('email')
   const [signupEmail, setSignupEmail] = useState('')
 
-  // On the code and password cards the email form, divider and Google button are hidden
   const onSignupCard = isSignup && step !== 'email'
 
-  // On a signup card, Back returns to the email card; otherwise it leaves the page
   const goBack = () => {
     if (onSignupCard) return setStep('email')
     window.history.state?.idx > 0 ? navigate(-1) : navigate('/')
@@ -85,7 +82,6 @@ export default function LoginForm() {
     mode: 'onBlur'
   })
 
-  // /login and /signup reuse this component, so defaultValues won't refill the email; reset does
   useEffect(() => {
     if (location.state?.email) reset({ email: location.state.email })
   }, [location.state, reset])
@@ -103,12 +99,17 @@ export default function LoginForm() {
     setError('')
     setNotice('')
 
-    // TODO: call startSignup(email) here and only move on once it succeeds
-    setSignupEmail(email)
-    setStep('code')
+    try {
+      await api.post('/signup/request-code', { email })
+      setSignupEmail(email)
+      setStep('code')
+    }
+    catch (err) {
+      // The server's message, e.g. "Account already exists, please login"
+      setError(err.response?.data?.message || err.message)
+    }
   }
 
-  // Account created: send the user to log in with their email filled in
   const finishSignup = () => {
     toast.success('Account created. Log in to continue')
     setStep('email')
@@ -177,7 +178,6 @@ export default function LoginForm() {
               Back
             </button>
 
-            {/* The brand panel carries the full logo on desktop */}
             <img src={LOGO} alt="Vision Diagnostic Centre" className="size-12 rounded-full short:size-10 lg:hidden" />
           </div>
 
