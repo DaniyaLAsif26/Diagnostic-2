@@ -31,6 +31,8 @@ const loginSchema = z.object({
 const signupSchema = z.object({
   email:
     z.string()
+      .trim()
+      .toLowerCase()
       .email("Please enter a valid email"),
 })
 
