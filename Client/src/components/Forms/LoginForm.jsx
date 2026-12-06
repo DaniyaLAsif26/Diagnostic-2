@@ -105,8 +105,6 @@ export default function LoginForm() {
     setError('')
     setNotice('')
 
-    if (email === signupEmail) return setStep('code')
-
     try {
       const data = await startSignUp(email)
       setSignupEmail(email)
