@@ -18,3 +18,5 @@ export const textButton = 'font-semibold text-brand-light hover:underline disabl
 export const headingWrap = 'mt-8 sm:mt-10 lg:mt-7 short:mt-4 sm:short:mt-5 lg:short:mt-4'
 
 export const formWrap = 'mt-7 space-y-5 sm:mt-8 short:mt-4 short:space-y-4 sm:short:mt-5'
+
+export const formNotice = 'rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200'

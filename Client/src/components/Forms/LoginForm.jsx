@@ -3,6 +3,9 @@ import LOGO from '../../assets/logo.png'
 import FormBackdrop from './styles/FormBackdrop'
 import { stroke } from './styles/iconStroke'
 
+import { startSignUp } from '../../api/auth'
+import { errorMessage } from '../../utils/errorMessage'
+
 import VerifyCodeCard from './Signup/VerifyCodeCard'
 import SetPasswordCard from './Signup/SetPasswordCard'
 
@@ -66,6 +69,7 @@ export default function LoginForm() {
 
   const [step, setStep] = useState('email')
   const [signupEmail, setSignupEmail] = useState('')
+  const [resendIn, setResendIn] = useState(0)
 
   const onSignupCard = isSignup && step !== 'email'
 
@@ -101,14 +105,16 @@ export default function LoginForm() {
     setError('')
     setNotice('')
 
+    if (email === signupEmail) return setStep('code')
+
     try {
-      await api.post('/signup/request-code', { email })
+      const data = await startSignUp(email)
       setSignupEmail(email)
+      setResendIn(data.resendIn)
       setStep('code')
     }
     catch (err) {
-      // The server's message, e.g. "Account already exists, please login"
-      setError(err.response?.data?.message || err.message)
+      setError(errorMessage(err))
     }
   }
 
@@ -186,6 +192,7 @@ export default function LoginForm() {
           {isSignup && step === 'code' && (
             <VerifyCodeCard
               email={signupEmail}
+              resendIn={resendIn}
               onVerified={() => setStep('password')}
               onChangeEmail={() => setStep('email')} />
           )}
@@ -204,7 +211,7 @@ export default function LoginForm() {
               </h1>
               <p className="mt-1.5 text-sm text-slate-500">
                 {isSignup
-                  ? "Enter your email and we'll send you a verification link to get started."
+                  ? "Enter your email and we'll send you a verification code to get started."
                   : 'Log in to your Vision Diagnostic Centre account'}
               </p>
             </div>
@@ -300,7 +307,7 @@ export default function LoginForm() {
                 className="w-full rounded-xl bg-brand-dark py-3 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-mid active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:py-3.5 short:py-2.5 sm:short:py-3"
               >
                 {isSignup
-                  ? (isSubmitting ? "Sending link..." : "Continue to verify email")
+                  ? (isSubmitting ? "Sending code..." : "Continue")
                   : (isSubmitting ? "Logging in..." : "Log in")}
               </button>
             </form>

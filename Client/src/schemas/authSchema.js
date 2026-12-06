@@ -7,7 +7,7 @@ export const codeSchema = z.object({
 export const passwordSchema = z.object({
     password: z.string()
         .min(8, 'Password must be at least 8 characters')
-        .max(72, 'Password must be 72 characters or less'),
+        .max(12, 'Password must be 12 characters or less'),
     confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match",

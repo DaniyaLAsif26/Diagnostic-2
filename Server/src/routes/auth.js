@@ -162,9 +162,9 @@ router.route('/signup/complete').post(asyncHandler(async (req, res) => {
 
     const { password } = req.body
 
-    // bcrypt only reads the first 72 bytes, so the limit is measured in bytes, not characters
-    if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
-        throw new ApiError(400, 'Password must be 8 to 72 characters')
+    // 12 characters is at most 48 bytes, safely under bcrypt's 72-byte limit
+    if (typeof password !== 'string' || password.length < 8 || password.length > 12) {
+        throw new ApiError(400, 'Password must be 8 to 12 characters')
     }
 
     const user = await prisma.user.findUnique({ where: { email: record.email }, select: { id: true } })

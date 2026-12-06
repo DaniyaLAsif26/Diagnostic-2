@@ -1,14 +1,64 @@
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import { stroke } from '../styles/iconStroke'
-import { label, fieldError, formAlert, submitButton, textButton, headingWrap, formWrap } from '../styles/authStyles'
+import { label, fieldError, formAlert, formNotice, submitButton, textButton, headingWrap, formWrap } from '../styles/authStyles'
+import { codeSchema } from '../../../schemas/authSchema'
+import { startSignUp, verifyCode } from '../../../api/auth'
+import { errorMessage } from '../../../utils/errorMessage'
 
 const codeInput = 'w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-[0.5em] text-center text-2xl font-semibold tracking-[0.5em] text-slate-900 outline-none transition placeholder:text-slate-300 focus:border-brand-light focus:bg-white focus:ring-4 focus:ring-brand-light/15 aria-invalid:border-red-400 aria-invalid:bg-red-50/40 aria-invalid:focus:ring-red-500/15 short:py-2.5'
 
-export default function VerifyCodeCard({ email, onVerified, onChangeEmail }) {
+export default function VerifyCodeCard({ email, resendIn, onVerified, onChangeEmail }) {
 
-    const submitCode = (e) => {
-        e.preventDefault()
-        // TODO: call verifySignupCode({ email, code }) here and only move on once it succeeds
-        onVerified()
+    const [secondsLeft, setSecondsLeft] = useState(resendIn)
+    const [resending, setResending] = useState(false)
+    const [notice, setNotice] = useState('')
+
+    const {
+        register,
+        handleSubmit,
+        setError,
+        reset,
+        formState: { errors, isSubmitting }
+    } = useForm({
+        resolver: zodResolver(codeSchema),
+        defaultValues: { code: '' },
+    })
+
+    useEffect(() => {
+        if (secondsLeft <= 0) return
+        const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000)
+        return () => clearTimeout(timer)
+    }, [secondsLeft])
+
+    const submitCode = async ({ code }) => {
+        setNotice('')
+        try {
+            await verifyCode({ email, code })
+            onVerified()
+        }
+        catch (err) {
+            setError('root', { message: errorMessage(err) })
+        }
+    }
+
+    const resendCode = async () => {
+        setResending(true)
+        setNotice('')
+        reset()
+        try {
+            const data = await startSignUp(email)
+            setSecondsLeft(data.resendIn)
+            setNotice(`We sent a new code to ${email}`)
+        }
+        catch (err) {
+            setError('root', { message: errorMessage(err) })
+        }
+        finally {
+            setResending(false)
+        }
     }
 
     return (
@@ -30,28 +80,29 @@ export default function VerifyCodeCard({ email, onVerified, onChangeEmail }) {
                 </p>
             </div>
 
-            <form noValidate onSubmit={submitCode} className={formWrap}>
+            <form noValidate onSubmit={handleSubmit(submitCode)} className={formWrap}>
                 <div>
                     <label htmlFor="code" className={label}>Verification code</label>
                     <input
+                        {...register('code')}
                         id="code"
-                        name="code"
                         inputMode="numeric"
                         autoComplete="one-time-code"
                         maxLength={6}
                         placeholder="••••••"
-                        aria-invalid="false"
+                        autoFocus
+                        aria-invalid={errors.code ? 'true' : 'false'}
                         className={codeInput}
                     />
-                    {/* Field error:
-                    <p role="alert" className={fieldError}>Enter the 6-digit code from the email</p> */}
+                    {errors.code && <p role="alert" className={fieldError}>{errors.code.message}</p>}
                 </div>
 
-                {/* Server error (wrong or expired code):
-                <p role="alert" className={formAlert}>Incorrect code</p> */}
+                {errors.root && <p role="alert" className={formAlert}>{errors.root.message}</p>}
 
-                <button type="submit" className={submitButton}>
-                    Verify email
+                {notice && <p role="status" className={formNotice}>{notice}</p>}
+
+                <button type="submit" disabled={isSubmitting} className={submitButton}>
+                    {isSubmitting ? 'Verifying...' : 'Verify email'}
                 </button>
 
                 <div className="flex items-center justify-between gap-3 text-sm">
@@ -65,9 +116,14 @@ export default function VerifyCodeCard({ email, onVerified, onChangeEmail }) {
                         Change email
                     </button>
 
-                    {/* Disabled while the countdown runs; at 0 enable it and show "Resend code" */}
-                    <button type="button" disabled className={textButton}>
-                        Resend code in 60s
+                    <button
+                        type="button"
+                        onClick={resendCode}
+                        disabled={secondsLeft > 0 || resending}
+                        className={textButton}>
+                        {secondsLeft > 0
+                            ? `Resend code in ${secondsLeft}s`
+                            : (resending ? 'Sending...' : 'Resend code')}
                     </button>
                 </div>
             </form>
