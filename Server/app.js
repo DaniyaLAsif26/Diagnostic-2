@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
+import { rateLimit } from 'express-rate-limit'
 
 import { prisma } from "./src/database/db-connection.js"
 import { env } from "./src/config/env.js";
@@ -7,9 +9,10 @@ import { env } from "./src/config/env.js";
 const app = express();
 
 app.use(express.json())
+app.use(cookieParser())
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: env.CLIENT_URL,
     credentials: true,
 }))
 
@@ -20,11 +23,20 @@ app.get('/api/health', (_, res) => {
     })
 })
 
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { success: false, message: 'Too many requests. Please try again later.' },
+})
+
 import loginRoute from './src/routes/login.js'
 import testsRoute from './src/routes/tests.js'
 import packageRoute from './src/routes/packages.js'
 import searchRoute from './src/routes/search.js'
 import signupRoute from './src/routes/signup.js'
+import authRoute from './src/routes/auth.js'
 // import fabricRoute from './src/routes/fabric.js' // Fabric is for testing/future use only - disabled for now
 
 app.use('/api', loginRoute)
@@ -32,6 +44,7 @@ app.use('/api/tests', testsRoute)
 app.use('/api/packages', packageRoute)
 app.use('/api/search', searchRoute)
 app.use('/api/signup', signupRoute)
+app.use('/api/auth',authLimiter, authRoute)
 // app.use('/api/fabric', fabricRoute)
 
 
