@@ -3,7 +3,7 @@ import LOGO from '../../assets/logo.png'
 import FormBackdrop from './styles/FormBackdrop'
 import { stroke } from './styles/iconStroke'
 
-import { startSignUp } from '../../api/auth'
+import { startSignUp, startLogin } from '../../api/auth'
 import { errorMessage } from '../../utils/errorMessage'
 
 import VerifyCodeCard from './Signup/VerifyCodeCard'
@@ -122,18 +122,17 @@ export default function LoginForm() {
     navigate('/login', { replace: true, state: { email: signupEmail } })
   }
 
-  const submitLogin = async (data) => {
+  const submitLogin = async (loginData) => {
     setError('')
 
     try {
-      const res = await api.post("/login", data)
 
-      if (res.data.success) {
-        navigate('/admin/dashboard')
-      }
+      const res = await startLogin(loginData)
+
+      navigate(res.role === 'ADMIN' ? '/admin/dashboard' : '/')
     }
     catch (err) {
-      setError(err.message)
+      setError(errorMessage(err))
     }
   }
 

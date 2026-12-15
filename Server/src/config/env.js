@@ -8,6 +8,10 @@ if (!process.env.OTP_SECRET) {
     throw new Error("OTP_SECRET is missing from the .env file.");
 }
 
+if (!process.env.ACCESS_TOKEN_SECRET || !process.env.REFRESH_TOKEN_SECRET) {
+    throw new Error("ACCESS_TOKEN_SECRET or REFRESH_TOKEN_SECRET is missing from the .env file.");
+}
+
 export const env = {
 
     CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
@@ -20,6 +24,8 @@ export const env = {
     databaseSsl: process.env.DATABASE_SSL === "true",
 
     OTP_SECRET: process.env.OTP_SECRET,
+    ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
+    REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET,
 
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: Number(process.env.SMTP_PORT) || 587,

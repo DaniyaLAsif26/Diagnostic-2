@@ -38,11 +38,14 @@ import searchRoute from './src/routes/search.js'
 import authRoute from './src/routes/auth.js'
 // import fabricRoute from './src/routes/fabric.js' // Fabric is for testing/future use only - disabled for now
 
-app.use('/api', loginRoute)
+// Limit only the routes that can be guessed or that send email
+app.use(['/api/auth/login', '/api/auth/signup'], authLimiter)
+
+app.use('/api/auth', loginRoute)
+app.use('/api/auth', authRoute)
 app.use('/api/tests', testsRoute)
 app.use('/api/packages', packageRoute)
 app.use('/api/search', searchRoute)
-app.use('/api/auth', authLimiter, authRoute)
 // app.use('/api/fabric', fabricRoute)
 
 

@@ -13,3 +13,14 @@ export const verifyCode = ({ email, code }) =>
 export const completePassword = (password) =>
     api.post('/auth/signup/complete', { password })
         .then((res) => res.data.data)
+
+export const startLogin = (data) =>
+    api.post('/auth/login', data)
+        .then((res) => res.data.data.user)
+
+export const getMe = () =>
+    api.get('/auth/me')
+        .then((res) => res.data.data.user)
+
+export const logout = () => api.post('/auth/logout')
+
