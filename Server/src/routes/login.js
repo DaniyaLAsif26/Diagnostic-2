@@ -17,7 +17,7 @@ const router = Router()
 
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12)
 
-const publicUser = { id: true, email: true, name: true, role: true }
+const publicUser = { id: true, email: true, name: true, phone: true, role: true }
 
 const sessionExpired = () => new ApiError(401, 'Your session has expired. Please log in again')
 
@@ -31,7 +31,7 @@ router.route('/login').post(asyncHandler(async (req, res) => {
 
     const user = await prisma.user.findUnique({
         where: { email: email.trim().toLowerCase() },
-        select: { id: true, email: true, name: true, role: true, password: true }
+        select: { ...publicUser, password: true }
     })
 
     const passwordMatches = await bcrypt.compare(password, user?.password ?? DUMMY_HASH)

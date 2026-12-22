@@ -1,6 +1,7 @@
 import { stroke } from '../../Forms/styles/iconStroke'
 import { NavLink } from 'react-router-dom'
 import LOGO from '../../../assets/logo.png'
+import { useLogout } from '../../../hooks/useLogout'
 
 const links = [
   { label: 'Dashboard', icon: <path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" /> },
@@ -15,6 +16,8 @@ const links = [
 const item = 'flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition'
 
 export default function AdminSidebar({ open, onToggle }) {
+  const logout = useLogout()
+
   // Labels fade in/out while the sidebar width animates
   const text = `transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`
 
@@ -48,7 +51,7 @@ export default function AdminSidebar({ open, onToggle }) {
         ))}
       </nav>
 
-      <button title="Logout" className={`${item} text-white/60 hover:bg-red-500/10 hover:text-red-400`}>
+      <button onClick={logout} title="Logout"className={`${item} text-white/60 hover:bg-red-500/10 hover:text-red-400`}>
         <svg viewBox="0 0 24 24" {...stroke} className="size-4.5 shrink-0">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
         </svg>

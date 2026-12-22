@@ -17,7 +17,8 @@ import { useForm } from 'react-hook-form'
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import api from '../../api/api'
+import { useDispatch } from 'react-redux'
+import { setUser } from '../../features/auth/authSlice'
 
 const loginSchema = z.object({
   email:
@@ -60,6 +61,7 @@ export default function LoginForm() {
 
   const navigate = useNavigate()
   const location = useLocation()
+  const dispatch = useDispatch()
 
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -123,18 +125,20 @@ export default function LoginForm() {
   }
 
   const submitLogin = async (loginData) => {
-    setError('')
+  setError('')
 
-    try {
+  try {
+    const user = await startLogin(loginData)
+    dispatch(setUser(user))
 
-      const res = await startLogin(loginData)
-
-      navigate(res.role === 'ADMIN' ? '/admin/dashboard' : '/')
-    }
-    catch (err) {
-      setError(errorMessage(err))
-    }
+    // Back to the page they were sent away from, otherwise by role
+    const fallback = user.role === 'ADMIN' ? '/admin/dashboard' : '/'
+    navigate(location.state?.from?.pathname ?? fallback, { replace: true })
   }
+  catch (err) {
+    setError(errorMessage(err))
+  }
+}
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-6 sm:py-10 short:py-3 sm:short:py-3">

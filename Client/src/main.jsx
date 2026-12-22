@@ -8,6 +8,9 @@ import App from './App.jsx'
 import { Provider } from 'react-redux'
 import { store } from './app/store.js'
 
+import { fetchMe } from './features/auth/authSlice.js'
+store.dispatch(fetchMe())   // restores the login on every page load
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

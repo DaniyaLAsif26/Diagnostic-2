@@ -22,6 +22,8 @@ import CreatePackage from '../components/CreatePackage/CreatePackage.jsx'
 import Cart from '../components/Cart/Cart.jsx'
 import Checkout from '../components/Checkout/Checkout.jsx'
 
+import RequireAuth from './RequireAuth.jsx'
+
 export const router = createBrowserRouter(
     createRoutesFromElements(
         <Route element={<RootLayout />}>
@@ -43,18 +45,20 @@ export const router = createBrowserRouter(
             <Route path='/login' element={<LoginForm />} />
             <Route path='/signup' element={<LoginForm />} />
 
-            <Route
-                path='/admin'
-                element={<Adminlayout />}
-            >
-                <Route index loader={() => redirect('dashboard')} />
-                <Route path="dashboard" element={<Dashboard />} />
-                <Route path="tests" element={<Tests />} />
-                <Route path="packages" element={<Packages />} />
-                <Route path="tests/add" element={<AddTestForm />} />
-                <Route path="package/add" element={<AddPackageForm />} />
-                <Route path="tests/:id/:name" element={<TestProfile />} />
-                <Route path="packages/:id/:name" element={<PacakgeProfile />} />
+            <Route element={<RequireAuth role="ADMIN" />}>
+                <Route
+                    path='/admin'
+                    element={<Adminlayout />}
+                >
+                    <Route index loader={() => redirect('dashboard')} />
+                    <Route path="dashboard" element={<Dashboard />} />
+                    <Route path="tests" element={<Tests />} />
+                    <Route path="packages" element={<Packages />} />
+                    <Route path="tests/add" element={<AddTestForm />} />
+                    <Route path="package/add" element={<AddPackageForm />} />
+                    <Route path="tests/:id/:name" element={<TestProfile />} />
+                    <Route path="packages/:id/:name" element={<PacakgeProfile />} />
+                </Route>
             </Route>
         </Route>
     )

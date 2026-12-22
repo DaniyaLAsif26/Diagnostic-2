@@ -7,6 +7,8 @@ import { wrap } from '../../../constants/layout'
 
 import { useSelector } from 'react-redux'
 import { selectCartCount } from '../../../features/cart/cartSlice.js'
+import { selectUser } from '../../../features/auth/authSlice.js'
+import UserMenu from './UserMenu.jsx'
 
 const navLinks = [
     { label: 'Tests', to: '/tests' },
@@ -52,13 +54,14 @@ function TopBar() {
 export default function UserNavbar() {
 
     const cartCount = useSelector(selectCartCount)
+    const user = useSelector(selectUser)
 
     return (
         <>
             <TopBar />
 
             <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-                <div className={`${wrap} flex h-14 items-center justify-between gap-4 sm:h-15`}>
+                <div className={`${wrap} flex h-14 items-center justify-between gap-2 sm:h-15 sm:gap-4`}>
                     <Link to="/" className="flex shrink-0 items-center gap-2.5">
                         <img src={LOGO} alt="Vision Diagnostic Centre" className="size-9 rounded-full sm:size-10" />
                         <span className="h-8 w-0.5 bg-brand" />
@@ -77,7 +80,7 @@ export default function UserNavbar() {
                         ))}
                     </nav>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 sm:gap-2">
                         <a href={tel} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-brand transition hover:bg-slate-100 xl:flex">
                             <Icon name="phone" className="size-4" />Call us
                         </a>
@@ -86,9 +89,11 @@ export default function UserNavbar() {
                             <Icon name="cart" className="size-5" />
                             <span className="absolute right-0.5 top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand-light px-1 text-[10px] font-bold leading-4.5 text-white ring-2 ring-white">{cartCount ?? 0}</span>
                         </NavLink>
-                        <Link to="/login" className="hidden items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-brand ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-brand-light/40 sm:flex">
-                            <Icon name="user" className="size-4" />Login
-                        </Link>
+                        {user ? <UserMenu /> : (
+                            <Link to="/login" className="shrink-0 rounded-xl bg-brand-dark px-2.5 py-2 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-mid sm:px-6 sm:py-2.5">
+                                Login
+                            </Link>
+                        )}
                         {/* Mobile menu */}
                         <details className="group relative lg:hidden">
                             <summary aria-label="Menu" className="grid size-10 cursor-pointer list-none place-items-center rounded-xl text-slate-600 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
@@ -107,9 +112,6 @@ export default function UserNavbar() {
                                     </NavLink>
                                 ))}
                                 <div className="mt-1 border-t border-slate-100 pt-1">
-                                    <Link to="/login" onClick={closeMenu} className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-brand transition hover:bg-slate-100">
-                                        <Icon name="user" className="size-4" />Login
-                                    </Link>
                                     <a href={tel} className="flex items-center gap-2 rounded-xl bg-brand/5 px-3.5 py-2.5 text-sm font-semibold text-brand">
                                         <Icon name="phone" className="size-4" />{CONTACT.phone}
                                     </a>
