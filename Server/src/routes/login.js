@@ -11,13 +11,12 @@ import { ApiResponse } from '../utils/ApiResponse.js'
 
 import { hashToken } from '../utils/otp.js'
 import { sessionExpiry, createAccessToken, createRefreshToken, setAuthCookies, clearAuthCookies } from '../utils/tokens.js'
+import { publicUser } from '../utils/publicUser.js'
 import { requireAuth } from '../middlewares/auth.js'
 
 const router = Router()
 
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12)
-
-const publicUser = { id: true, email: true, name: true, phone: true, role: true }
 
 const sessionExpired = () => new ApiError(401, 'Your session has expired. Please log in again')
 

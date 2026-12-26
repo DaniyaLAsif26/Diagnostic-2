@@ -55,6 +55,13 @@ const authSlice = createSlice({
     }
 })
 
+export const selectProfileComplete = (state) => {
+    const user = state.auth.user
+    if (!user || user.role !== 'USER') return true
+
+    return Boolean(user.name && user.phone && user.dob && user.addressLine1 && user.pincode)
+}
+
 export const { setUser, clearUser } = authSlice.actions
 export default authSlice.reducer
 

@@ -21,45 +21,61 @@ import SearchResults from '../components/SearchResults/SearchResults.jsx'
 import CreatePackage from '../components/CreatePackage/CreatePackage.jsx'
 import Cart from '../components/Cart/Cart.jsx'
 import Checkout from '../components/Checkout/Checkout.jsx'
+import CompleteProfile from '../components/User/Profile/CompleteProfile.jsx'
+import ProfilePage from '../components/User/Profile/ProfilePage.jsx'
 
+import RequireProfile from './RequireProfile.jsx'
 import RequireAuth from './RequireAuth.jsx'
 
 export const router = createBrowserRouter(
     createRoutesFromElements(
         <Route element={<RootLayout />}>
-            <Route
-                path='/'
-                element={<UserLayout />}
-            >
-                <Route index element={<Home />} />
-                <Route path='tests' element={<AllTests />} />
-                <Route path='packages' element={<AllPackages />} />
-                <Route path='test/:name/:id' element={<TestDetails />} />
-                <Route path='package/:name/:id' element={<PackageDetails />} />
-                <Route path='search' element={<SearchResults />} />
-                <Route path='create-package' element={<CreatePackage />} />
-                <Route path='cart' element={<Cart />} />
-                <Route path='checkout' element={<Checkout />} />
+
+            <Route element={<RequireAuth />}>
+                <Route path='/complete-profile' element={<CompleteProfile />} />
             </Route>
 
+            {/* Outside RequireProfile, so the profile gate never remembers /login as the page to return to */}
             <Route path='/login' element={<LoginForm />} />
             <Route path='/signup' element={<LoginForm />} />
 
-            <Route element={<RequireAuth role="ADMIN" />}>
+            <Route element={<RequireProfile />}>
                 <Route
-                    path='/admin'
-                    element={<Adminlayout />}
+                    path='/'
+                    element={<UserLayout />}
                 >
-                    <Route index loader={() => redirect('dashboard')} />
-                    <Route path="dashboard" element={<Dashboard />} />
-                    <Route path="tests" element={<Tests />} />
-                    <Route path="packages" element={<Packages />} />
-                    <Route path="tests/add" element={<AddTestForm />} />
-                    <Route path="package/add" element={<AddPackageForm />} />
-                    <Route path="tests/:id/:name" element={<TestProfile />} />
-                    <Route path="packages/:id/:name" element={<PacakgeProfile />} />
+                    <Route index element={<Home />} />
+                    <Route path='tests' element={<AllTests />} />
+                    <Route path='packages' element={<AllPackages />} />
+                    <Route path='test/:name/:id' element={<TestDetails />} />
+                    <Route path='package/:name/:id' element={<PackageDetails />} />
+                    <Route path='search' element={<SearchResults />} />
+                    <Route path='create-package' element={<CreatePackage />} />
+                    <Route path='cart' element={<Cart />} />
+                    <Route path='checkout' element={<Checkout />} />
+
+                    <Route element={<RequireAuth />}>
+                        <Route path='profile' element={<ProfilePage />} />
+                    </Route>
+                </Route>
+
+                <Route element={<RequireAuth role="ADMIN" />}>
+                    <Route
+                        path='/admin'
+                        element={<Adminlayout />}
+                    >
+                        <Route index loader={() => redirect('dashboard')} />
+                        <Route path="dashboard" element={<Dashboard />} />
+                        <Route path="tests" element={<Tests />} />
+                        <Route path="packages" element={<Packages />} />
+                        <Route path="tests/add" element={<AddTestForm />} />
+                        <Route path="package/add" element={<AddPackageForm />} />
+                        <Route path="tests/:id/:name" element={<TestProfile />} />
+                        <Route path="packages/:id/:name" element={<PacakgeProfile />} />
+                    </Route>
                 </Route>
             </Route>
+
         </Route>
     )
 )

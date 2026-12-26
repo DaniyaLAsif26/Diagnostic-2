@@ -24,6 +24,11 @@ model User{
     password String
     role Role @default(USER)
 
+    dob          DateTime? @db.Date
+    pincode      String?   @db.VarChar(6)
+    addressLine1 String?   @db.VarChar(150) @map("address_line_1")
+    addressLine2 String?   @db.VarChar(150) @map("address_line_2") 
+
     refreshTokenHash      String?   @map("refresh_token_hash")
     refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
 

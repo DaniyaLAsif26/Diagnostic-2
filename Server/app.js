@@ -36,11 +36,13 @@ import testsRoute from './src/routes/tests.js'
 import packageRoute from './src/routes/packages.js'
 import searchRoute from './src/routes/search.js'
 import authRoute from './src/routes/auth.js'
+import userRoute from './src/routes/user.js'
 // import fabricRoute from './src/routes/fabric.js' // Fabric is for testing/future use only - disabled for now
 
 // Limit only the routes that can be guessed or that send email
 app.use(['/api/auth/login', '/api/auth/signup'], authLimiter)
 
+app.use('/api/users', userRoute)
 app.use('/api/auth', loginRoute)
 app.use('/api/auth', authRoute)
 app.use('/api/tests', testsRoute)

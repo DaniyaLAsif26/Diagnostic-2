@@ -20,3 +20,6 @@ export const headingWrap = 'mt-8 sm:mt-10 lg:mt-7 short:mt-4 sm:short:mt-5 lg:sh
 export const formWrap = 'mt-7 space-y-5 sm:mt-8 short:mt-4 short:space-y-4 sm:short:mt-5'
 
 export const formNotice = 'rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200'
+
+// A text field without the left icon padding (profile form)
+export const plainInput = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-light focus:bg-white focus:ring-4 focus:ring-brand-light/15 aria-invalid:border-red-400 aria-invalid:bg-red-50/40 aria-invalid:focus:ring-red-500/15 short:py-2.5'

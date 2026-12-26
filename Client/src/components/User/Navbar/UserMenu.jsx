@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import Icon from '../../Icon/Icon'
 import { useLogout } from '../../../hooks/useLogout'
@@ -8,6 +9,7 @@ const item = 'flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm 
 // Account icon with a dropdown, shown to logged-in users
 export default function UserMenu() {
     const logout = useLogout()
+    const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const menuRef = useRef(null)
 
@@ -53,10 +55,10 @@ export default function UserMenu() {
                 // Padding instead of a margin, so the pointer can reach the menu without leaving it
                 <div className="absolute right-0 top-full z-50 w-52 pt-2">
                     <div className="rounded-2xl bg-white p-2 shadow-xl shadow-brand/10 ring-1 ring-slate-900/5">
-                        {/* No pages yet: link these two once the pages exist */}
-                        <button type="button" onClick={() => setOpen(false)} className={item}>
+                        <button type="button" onClick={() => { setOpen(false); navigate('/profile') }} className={item}>
                             <Icon name="user" className="size-4" />My Profile
                         </button>
+                        {/* No bookings page yet: link this once it exists */}
                         <button type="button" onClick={() => setOpen(false)} className={item}>
                             <Icon name="calendar" className="size-4" />My Bookings
                         </button>
